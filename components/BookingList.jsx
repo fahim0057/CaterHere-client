@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
+import { startCheckout } from "@/lib/payment";
 
 const ACTIONS = {
   pending: [["Accept", "confirmed"], ["Reject", "rejected"]],
@@ -42,6 +43,18 @@ export default function BookingList({ role }) {
     setBusy(false);
   }
 
+  async function pay(bookingId) {
+    setBusy(true);
+    try {
+      const { url } = await startCheckout(bookingId);
+      window.location.assign(url);
+    } catch (e) {
+      toast.error(e.message);
+      await load();
+      setBusy(false);
+    }
+  }
+
   if (!bookings) return <span className="loading loading-spinner loading-lg" />;
   if (!bookings.length) return <p>No bookings yet.</p>;
 
@@ -51,32 +64,63 @@ export default function BookingList({ role }) {
         <thead>
           <tr>
             {role === "manager" && <th>Customer</th>}
-            <th>Package</th><th>Event</th><th>Guests</th><th>Total</th>
-            <th>Status</th><th>Payment</th><th>Action</th>
+            <th>Package</th>
+            <th>Event</th>
+            <th>Guests</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
           {bookings.map((b) => (
             <tr key={b._id}>
-              {role === "manager" && <td>{b.customerName}<br />{b.phone}</td>}
+              {role === "manager" && (
+                <td>
+                  {b.customerName}
+                  <br />
+                  {b.phone}
+                </td>
+              )}
               <td>{b.packageName}</td>
-              <td>{b.eventType}<br />{b.eventDate}<br />{b.location}</td>
+              <td>
+                {b.eventType}
+                <br />
+                {b.eventDate}
+                <br />
+                {b.location}
+              </td>
               <td>{b.guests}</td>
               <td>{b.totalAmount.toLocaleString()} BDT</td>
-              <td><span className="badge badge-outline">{b.status.replace("_", " ")}</span></td>
+              <td>
+                <span className="badge badge-outline">{b.status.replace("_", " ")}</span>
+              </td>
               <td>{b.paymentStatus}</td>
               <td className="space-x-1">
                 {role === "manager" &&
                   ACTIONS[b.status]?.map(([label, status]) => (
-                    <button key={status} disabled={busy} className="btn btn-sm btn-primary"
-                      onClick={() => update(`/bookings/${b._id}/status`, { status }, `${label}?`)}>
+                    <button
+                      key={status}
+                      disabled={busy}
+                      className="btn btn-sm btn-primary"
+                      onClick={() => update(`/bookings/${b._id}/status`, { status }, `${label}?`)}
+                    >
                       {label}
                     </button>
                   ))}
                 {role === "customer" && b.status === "pending" && (
-                  <button disabled={busy} className="btn btn-sm btn-error"
-                    onClick={() => update(`/bookings/${b._id}/cancel`, {}, "Cancel this booking?")}>
+                  <button
+                    disabled={busy}
+                    className="btn btn-sm btn-error"
+                    onClick={() => update(`/bookings/${b._id}/cancel`, {}, "Cancel this booking?")}
+                  >
                     Cancel
+                  </button>
+                )}
+                {role === "customer" && b.status === "completed" && b.paymentStatus !== "Paid" && (
+                  <button disabled={busy} className="btn btn-sm btn-primary" onClick={() => pay(b._id)}>
+                    Pay now
                   </button>
                 )}
               </td>
