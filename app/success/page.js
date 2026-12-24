@@ -15,14 +15,13 @@ function Success() {
   const [state, setState] = useState({ status: "checking" });
   const sent = useRef(false);
 
-  const verify = useCallback(async () => {
-    try {
-      await checkoutVerify(sessionId);
-      setState({ status: "paid" });
-    } catch (e) {
-      setState({ status: "error", message: e.message });
-    }
-  }, [sessionId]);
+const verify = useCallback(
+  () =>
+    checkoutVerify(sessionId)
+      .then(() => setState({ status: "paid" }))
+      .catch((e) => setState({ status: "error", message: e.message })),
+  [sessionId]
+);
 
   useEffect(() => {
     if (!sessionId || sent.current) return; // avoids a double request

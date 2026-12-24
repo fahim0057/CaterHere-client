@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
 import { startCheckout } from "@/lib/payment";
+import Link from "next/link";
 
 const ACTIONS = {
   pending: [["Accept", "confirmed"], ["Reject", "rejected"]],
@@ -123,6 +124,7 @@ export default function BookingList({ role }) {
                     Pay now
                   </button>
                 )}
+                <Link href={`/dashboard/${role}/bookings/${b._id}`} className="btn btn-sm btn-ghost">View</Link>
               </td>
             </tr>
           ))}
