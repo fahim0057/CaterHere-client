@@ -71,7 +71,7 @@ export default function Home() {
         <h2 className="mb-8 text-center text-3xl font-bold">Catering for every occasion</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           {categories.map((c) => (
-            <Link key={c._id} href="/packages"
+            <Link key={c._id} href={`/packages?category=${c._id}`}
               className="relative flex h-56 flex-col justify-end overflow-hidden rounded-3xl bg-neutral p-6 text-white transition hover:-translate-y-1">
               <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral via-neutral/70 to-transparent" />

@@ -1,12 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import PackageCard from "@/components/PackageCard";
 import { serverFetch } from "@/lib/api";
 
 const initial = { search: "", category: "", minPrice: "", maxPrice: "", sort: "newest", page: 1 };
 
-export default function PackagesPage() {
-  const [filters, setFilters] = useState(initial);
+const spinner = (
+  <div className="flex justify-center p-16">
+    <span className="loading loading-spinner loading-lg" />
+  </div>
+);
+
+function PackageList({ category }) {
+  const [filters, setFilters] = useState({ ...initial, category });
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState({});
   const query = new URLSearchParams(filters).toString();
@@ -16,6 +23,7 @@ export default function PackagesPage() {
     serverFetch("/categories").then(setCategories).catch(() => {});
   }, []);
 
+  // Wait 300ms after typing before asking the server
   useEffect(() => {
     let ignore = false;
     const timer = setTimeout(async () => {
@@ -47,7 +55,9 @@ export default function PackagesPage() {
         <input {...field("search")} placeholder="Search by name" className="input w-full lg:col-span-2" />
         <select {...field("category")} className="select w-full">
           <option value="">All categories</option>
-          {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+          {categories.map((c) => (
+            <option key={c._id} value={c._id}>{c.name}</option>
+          ))}
         </select>
         <input {...field("minPrice")} type="number" min="0" placeholder="Min price" className="input w-full" />
         <input {...field("maxPrice")} type="number" min="0" placeholder="Max price" className="input w-full" />
@@ -60,7 +70,7 @@ export default function PackagesPage() {
       <button onClick={() => setFilters(initial)} className="btn btn-sm btn-ghost mb-4">Clear filters</button>
 
       {loading ? (
-        <div className="flex justify-center p-16"><span className="loading loading-spinner loading-lg" /></div>
+        spinner
       ) : error ? (
         <div role="alert" className="alert alert-error">{error}</div>
       ) : data.total === 0 ? (
@@ -69,15 +79,35 @@ export default function PackagesPage() {
         <>
           <p className="mb-3">{data.total} packages available</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.packages.map((item) => <PackageCard key={item._id} item={item} />)}
+            {data.packages.map((item) => (
+              <PackageCard key={item._id} item={item} />
+            ))}
           </div>
           <div className="mt-6 flex items-center justify-center gap-3">
-            <button disabled={data.page <= 1} onClick={() => goTo(data.page - 1)} className="btn btn-sm">Previous</button>
+            <button disabled={data.page <= 1} onClick={() => goTo(data.page - 1)} className="btn btn-sm">
+              Previous
+            </button>
             <span>Page {data.page} of {data.totalPages}</span>
-            <button disabled={data.page >= data.totalPages} onClick={() => goTo(data.page + 1)} className="btn btn-sm">Next</button>
+            <button disabled={data.page >= data.totalPages} onClick={() => goTo(data.page + 1)} className="btn btn-sm">
+              Next
+            </button>
           </div>
         </>
       )}
     </main>
+  );
+}
+
+// Reads ?category=... from the home page links
+function FromUrl() {
+  const category = useSearchParams().get("category") || "";
+  return <PackageList key={category} category={category} />;
+}
+
+export default function PackagesPage() {
+  return (
+    <Suspense fallback={spinner}>
+      <FromUrl />
+    </Suspense>
   );
 }
