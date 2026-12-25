@@ -4,7 +4,7 @@ const links = [
   ["Overview", "/dashboard/customer"],
   ["My Bookings", "/dashboard/customer/bookings"],
   ["Payments", "/dashboard/customer/payments"],
-  ["Explore Packages", "/packages"],
+  ["Explore Packages", "/dashboard/customer/packages"],
   ["Profile", "/dashboard/customer/profile"],
 ];
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import PackageCard from "@/components/PackageCard";
 import { serverFetch } from "@/lib/api";
 import Testimonials from "@/components/Testimonials"
+import { motion } from "motion/react";
 
 // Replace with your own ImgBB direct links
 const IMG = {
@@ -23,7 +24,6 @@ const FAQS = [
   ["How is the total calculated?", "The package price per person multiplied by your number of guests."],
   ["Can I cancel a booking?", "Yes, while the request is still pending."],
 ];
-
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -46,7 +46,7 @@ export default function Home() {
       <section className="bg-neutral bg-cover bg-center text-white"
         style={{ backgroundImage: `linear-gradient(90deg, #33262ef2, #33262e99), url(${IMG.hero})` }}>
         <div className="mx-auto grid min-h-[34rem] max-w-6xl items-center gap-10 p-6 lg:grid-cols-[3fr_2fr]">
-          <div>
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <h1 className="text-4xl font-bold leading-tight md:text-6xl">
               Good food for your guests, <span className="text-secondary">no advance</span> from you.
             </h1>
@@ -55,7 +55,7 @@ export default function Home() {
               <Link href="/packages" className="btn btn-secondary rounded-full">Explore Catering Services</Link>
               <Link href="/contact" className="btn btn-outline rounded-full">Become a Catering Partner</Link>
             </div>
-          </div>
+          </motion.div>
           <div className="grid grid-cols-2 gap-4 text-base-content">
             {tiles.map(([value, label], i) => (
               <div key={label} className={`rounded-3xl p-5 ${i % 3 === 0 ? "bg-neutral text-neutral-content" : "bg-base-200"} ${i % 2 ? "translate-y-4" : ""}`}>
@@ -70,18 +70,18 @@ export default function Home() {
       <section className="mx-auto max-w-5xl px-4 py-16">
         <h2 className="mb-8 text-center text-3xl font-bold">Catering for every occasion</h2>
         <div className="grid gap-5 sm:grid-cols-2">
-        {categories.map((c) => (
-  <Link key={c._id} href="/packages"
-    className="relative flex h-56 flex-col justify-end overflow-hidden rounded-3xl bg-neutral p-6 text-white transition hover:-translate-y-1">
-    <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-    <div className="absolute inset-0 bg-gradient-to-t from-neutral via-neutral/70 to-transparent" />
-    <div className="relative">
-      <h3 className="text-xl font-bold">{c.name}</h3>
-      <p className="text-sm">{c.description}</p>
-    </div>
-    <span className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-white text-neutral">↗</span>
-  </Link>
-))}
+          {categories.map((c) => (
+            <Link key={c._id} href="/packages"
+              className="relative flex h-56 flex-col justify-end overflow-hidden rounded-3xl bg-neutral p-6 text-white transition hover:-translate-y-1">
+              <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral via-neutral/70 to-transparent" />
+              <div className="relative">
+                <h3 className="text-xl font-bold">{c.name}</h3>
+                <p className="text-sm">{c.description}</p>
+              </div>
+              <span className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-white text-neutral">↗</span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -136,7 +136,9 @@ export default function Home() {
           {BENEFITS.map((b) => <span key={b} className="badge badge-secondary badge-lg">{b}</span>)}
         </div>
       </section>
-            <Testimonials />
+
+      <Testimonials />
+
       <section className="bg-primary px-4 py-16 text-center text-primary-content">
         <h2 className="mb-5 text-3xl font-bold">Run a catering business?</h2>
         <Link href="/contact" className="btn btn-secondary rounded-full">Join as a partner</Link>
