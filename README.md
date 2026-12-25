@@ -10,7 +10,7 @@ CaterHere lets people compare catering packages in one place instead of contacti
 
 | Part | URL |
 |---|---|
-| Web app (client) | https://caterhere-client.vercel.app |
+| Web app (client) | https://cater-here-client.vercel.app |
 | API (server) | https://caterhere-server.vercel.app |
 
 ## Key features
