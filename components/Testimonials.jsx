@@ -4,11 +4,22 @@ import { serverFetch } from "@/lib/api";
 
 export default function Testimonials() {
   const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    serverFetch("/reviews").then(setReviews).catch(() => {});
+    serverFetch("/reviews")
+      .then(setReviews)
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
+  if (loading) {
+    return (
+      <div className="flex justify-center p-8">
+        <span className="loading loading-spinner loading-lg" />
+      </div>
+    );
+  }
   if (!reviews.length) return null;
 
   return (

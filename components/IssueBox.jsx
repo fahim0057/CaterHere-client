@@ -1,8 +1,10 @@
 "use client";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function IssueBox({ booking, role, onChange }) {
+  const confirm = useConfirm();
   const open = booking.issue?.status === "open";
 
   async function send(action, body) {
@@ -26,7 +28,10 @@ export default function IssueBox({ booking, role, onChange }) {
         </div>
       )}
       {role === "admin" && open && (
-        <button onClick={() => window.confirm("Mark as resolved?") && send("resolve", {})} className="btn">
+        <button
+          onClick={async () => { if (await confirm("Mark as resolved?")) await send("resolve", {}); }}
+          className="btn"
+        >
           Mark resolved
         </button>
       )}

@@ -6,14 +6,17 @@ import { serverFetch } from "@/lib/api";
 import { startCheckout } from "@/lib/payment";
 import ReviewForm from "@/components/ReviewForm";
 import IssueBox from "@/components/IssueBox"
+import { useConfirm } from "@/components/ConfirmProvider";
 const STEPS = ["pending", "confirmed", "preparation", "in_progress", "completed"];
 
 export default function BookingDetails({ role }) {
+  const confirm = useConfirm();
   const { id } = useParams();
   const [b, setBooking] = useState(null);
   const [payments, setPayments] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   const load = useCallback(
     () =>
@@ -34,7 +37,7 @@ export default function BookingDetails({ role }) {
   }, [load]);
 
   async function cancel() {
-    if (!window.confirm("Cancel this booking?")) return;
+    if (!(await confirm("Cancel this booking?"))) return;
     setBusy(true);
     try {
       await serverFetch(`/bookings/${id}/cancel`, { method: "PATCH" });
@@ -47,13 +50,13 @@ export default function BookingDetails({ role }) {
   }
 
   async function pay() {
-    setBusy(true);
+    setPaying(true);
     try {
       const { url } = await startCheckout(id);
       window.location.assign(url);
     } catch (e) {
       toast.error(e.message);
-      setBusy(false);
+      setPaying(false);
     }
   }
 
@@ -104,7 +107,9 @@ export default function BookingDetails({ role }) {
         <button disabled={busy} onClick={cancel} className="btn btn-error">Cancel booking</button>
       )}
       {role === "customer" && b.status === "completed" && b.paymentStatus !== "Paid" && (
-        <button disabled={busy} onClick={pay} className="btn btn-primary">Pay now</button>
+        <button disabled={paying} onClick={pay} className="btn btn-primary">
+          {paying ? <span className="loading loading-spinner" /> : "Pay now"}
+        </button>
       )}
       {role === "customer" && b.status === "completed" && b.paymentStatus === "Paid" && (
   <ReviewForm bookingId={id} />

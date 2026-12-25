@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 const empty = { search: "", managerId: "", eventDate: "", status: "", paymentStatus: "" ,issue: ""};
 const STATUSES = ["pending", "confirmed", "preparation", "in_progress", "completed", "rejected", "cancelled"];
 
 export default function AdminBookings() {
+  const confirm = useConfirm();
   const [filters, setFilters] = useState(empty);
   const [bookings, setBookings] = useState(null);
   const [managers, setManagers] = useState([]);
@@ -23,13 +25,22 @@ export default function AdminBookings() {
   useEffect(() => {
     serverFetch("/admin/managers").then(setManagers).catch((e) => toast.error(e.message));
   }, []);
+
   useEffect(() => {
-    const timer = setTimeout(load, 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      serverFetch(`/admin/bookings?${new URLSearchParams(filters)}`, { signal: controller.signal })
+        .then((data) => { if (!controller.signal.aborted) setBookings(data); })
+        .catch((e) => { if (!controller.signal.aborted) toast.error(e.message); });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filters]);
 
   async function cancel(id) {
-    if (!window.confirm("Cancel this booking?")) return;
+    if (!(await confirm("Cancel this booking?"))) return;
     try {
       await serverFetch(`/admin/bookings/${id}/cancel`, { method: "PATCH" });
       toast.success("Booking cancelled");

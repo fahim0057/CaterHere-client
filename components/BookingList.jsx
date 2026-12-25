@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
 import { startCheckout } from "@/lib/payment";
+import { useConfirm } from "@/components/ConfirmProvider";
 import Link from "next/link";
 
 const ACTIONS = {
@@ -13,8 +14,10 @@ const ACTIONS = {
 };
 
 export default function BookingList({ role, statuses }) {
+  const confirm = useConfirm();
   const [bookings, setBookings] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   const load = useCallback(
     () =>
@@ -32,7 +35,7 @@ export default function BookingList({ role, statuses }) {
   }, [load]);
 
   async function update(path, body, question) {
-    if (!window.confirm(question)) return;
+    if (!(await confirm(question))) return;
     setBusy(true);
     try {
       const data = await serverFetch(path, { method: "PATCH", body: JSON.stringify(body) });
@@ -45,14 +48,14 @@ export default function BookingList({ role, statuses }) {
   }
 
   async function pay(bookingId) {
-    setBusy(true);
+    setPaying(true);
     try {
       const { url } = await startCheckout(bookingId);
       window.location.assign(url);
     } catch (e) {
       toast.error(e.message);
       await load();
-      setBusy(false);
+      setPaying(false);
     }
   }
 
@@ -120,8 +123,8 @@ export default function BookingList({ role, statuses }) {
                   </button>
                 )}
                 {role === "customer" && b.status === "completed" && b.paymentStatus !== "Paid" && (
-                  <button disabled={busy} className="btn btn-sm btn-primary" onClick={() => pay(b._id)}>
-                    Pay now
+                  <button disabled={paying} className="btn btn-sm btn-primary" onClick={() => pay(b._id)}>
+                    {paying ? <span className="loading loading-spinner loading-xs" /> : "Pay now"}
                   </button>
                 )}
                 <Link href={`/dashboard/${role}/bookings/${b._id}`} className="btn btn-sm btn-ghost">View</Link>

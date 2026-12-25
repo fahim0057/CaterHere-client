@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import PackageForm from "@/components/PackageForm";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function ManagerPackages() {
+  const confirm = useConfirm();
   const [packages, setPackages] = useState(null);
   const [categories, setCategories] = useState([]);
   const [editing, setEditing] = useState(null); // null, "new" or a package
@@ -28,7 +30,7 @@ export default function ManagerPackages() {
   }, [load]);
 
   async function remove(id) {
-    if (!window.confirm("Delete this package?")) return;
+    if (!(await confirm("Delete this package?"))) return;
     try {
       await serverFetch(`/packages/${id}`, { method: "DELETE" });
       toast.success("Package deleted");

@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 const PATHS = { customer: "/payments/mine", manager: "/payments/manager", admin: "/admin/payments" };
 
 export default function PaymentList({ role }) {
+  const confirm = useConfirm();
   const [payments, setPayments] = useState(null);
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState(null);
@@ -16,7 +18,7 @@ export default function PaymentList({ role }) {
   }, [role]);
 
   async function refund(id) {
-    if (!window.confirm("Refund this payment?")) return;
+    if (!(await confirm("Refund this payment?"))) return;
     try {
       const data = await serverFetch(`/admin/payments/${id}/refund`, { method: "POST" });
       toast.success(data.message);

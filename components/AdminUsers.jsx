@@ -2,8 +2,10 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function AdminUsers({ role }) {
+  const confirm = useConfirm();
   const [users, setUsers] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState("");
@@ -30,15 +32,29 @@ export default function AdminUsers({ role }) {
   );
 
   useEffect(() => {
-    const timer = setTimeout(load, 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      serverFetch(`/admin/users?${new URLSearchParams({ role, search })}`, { signal: controller.signal })
+        .then((data) => { if (!controller.signal.aborted) setUsers(data); })
+        .catch((e) => {
+          if (!controller.signal.aborted) {
+            toast.error(e.message);
+            setUsers([]);
+          }
+        });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [role, search]);
+
   useEffect(() => {
     loadCustomers();
   }, [loadCustomers]);
 
   async function change(id, body, question) {
-    if (!window.confirm(question)) return;
+    if (!(await confirm(question))) return;
     try {
       const data = await serverFetch(`/admin/users/${id}/${body.role ? "role" : "status"}`, {
         method: "PATCH",
@@ -52,7 +68,7 @@ export default function AdminUsers({ role }) {
   }
 
   async function authorize(id) {
-    if (!window.confirm("Authorize this customer as a catering manager?")) return;
+    if (!(await confirm("Authorize this customer as a catering manager?"))) return;
     try {
       const data = await serverFetch(`/admin/users/${id}/role`, {
         method: "PATCH",

@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import PackageForm from "@/components/PackageForm";
 import { serverFetch } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function AdminPackages() {
+  const confirm = useConfirm();
   const [packages, setPackages] = useState(null);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -26,12 +28,27 @@ export default function AdminPackages() {
   );
 
   useEffect(() => {
-    const timer = setTimeout(load, 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      Promise.all([
+        serverFetch(`/admin/packages?${new URLSearchParams({ search, category })}`, { signal: controller.signal }),
+        serverFetch("/categories", { signal: controller.signal }),
+      ])
+        .then(([list, cats]) => {
+          if (controller.signal.aborted) return;
+          setPackages(list);
+          setCategories(cats);
+        })
+        .catch((e) => { if (!controller.signal.aborted) toast.error(e.message); });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, category]);
 
   async function act(path, options, question) {
-    if (!window.confirm(question)) return;
+    if (!(await confirm(question))) return;
     try {
       const data = await serverFetch(path, options);
       toast.success(data.message);

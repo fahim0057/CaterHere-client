@@ -5,11 +5,29 @@ import { serverFetch } from "@/lib/api";
 
 export default function PaymentSummary({ role }) {
   const [stats, setStats] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    serverFetch("/stats").then(setStats).catch(() => {});
-  }, []);
+    serverFetch("/stats")
+      .then(setStats)
+      .catch((e) => setError(e.message));
+  }, [attempt]);
 
+  if (error) return (
+    <div role="alert" className="alert alert-error mb-6">
+      <span>{error}</span>
+      <button
+        onClick={() => {
+          setError("");
+          setAttempt((a) => a + 1);
+        }}
+        className="btn btn-sm"
+      >
+        Retry
+      </button>
+    </div>
+  );
   if (!stats) return <span className="loading loading-spinner" />;
 
   const revenue = stats.cards.find(([label]) => label === "Revenue received (BDT)")?.[1] || 0;

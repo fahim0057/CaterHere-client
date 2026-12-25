@@ -2,6 +2,7 @@
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
+import NotificationBell from "@/components/NotificationBell";
 
 const links = [
   ["Home", "/"],
@@ -41,18 +42,21 @@ export default function Navbar() {
         {isPending ? (
           <span className="loading loading-spinner" />
         ) : user ? (
-          <div className="dropdown dropdown-end">
-            <button className="btn btn-ghost btn-circle avatar" aria-label="Account menu">
-              <div className="w-10 rounded-full">
-                <img src={user.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}`} alt={user.name} />
-              </div>
-            </button>
-            <ul className="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow">
-              <li className="menu-title">{user.name}</li>
-              <li><Link href={`/dashboard/${user.role}`}>Dashboard</Link></li>
-              <li><button onClick={logout}>Logout</button></li>
-            </ul>
-          </div>
+          <>
+            <NotificationBell />
+            <div className="dropdown dropdown-end">
+              <button className="btn btn-ghost btn-circle avatar" aria-label="Account menu">
+                <div className="w-10 rounded-full">
+                  <img src={user.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}`} alt={user.name} />
+                </div>
+              </button>
+              <ul className="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow">
+                <li className="menu-title">{user.name}</li>
+                <li><Link href={`/dashboard/${user.role}`}>Dashboard</Link></li>
+                <li><button onClick={logout}>Logout</button></li>
+              </ul>
+            </div>
+          </>
         ) : (
           <>
             <Link href="/login" className="btn btn-ghost btn-sm">Login</Link>
