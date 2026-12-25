@@ -10,7 +10,7 @@ const empty = {
   minGuests: "", additionalInfo: "", isAvailable: true,
 };
 
-export default function PackageForm({ initial, categories, onDone, onCancel }) {
+export default function PackageForm({ initial, categories, onDone, onCancel, basePath = "/packages" }) {
   const [form, setForm] = useState(() => initial || { ...empty, menuItems: [newItem()] });
   const [saving, setSaving] = useState(false);
 
@@ -26,7 +26,7 @@ export default function PackageForm({ initial, categories, onDone, onCancel }) {
     if (!form.menuItems.length) return toast.error("Add at least one menu item");
     setSaving(true);
     try {
-      await serverFetch(initial ? `/packages/${initial._id}` : "/packages", {
+      await serverFetch(initial ? `${basePath}/${initial._id}` : basePath, {
         method: initial ? "PUT" : "POST",
         body: JSON.stringify(form),
       });
