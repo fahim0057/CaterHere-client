@@ -13,7 +13,7 @@ function Chart({ title, data, x, y }) {
             <XAxis dataKey={x} tick={{ fontSize: 12 }} />
             <YAxis allowDecimals={false} />
             <Tooltip />
-            <Bar dataKey={y} fill="#9a3412" />
+            <Bar dataKey={y} fill="#886266" />
           </BarChart>
         </ResponsiveContainer>
       )}

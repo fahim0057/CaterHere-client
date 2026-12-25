@@ -5,12 +5,19 @@
   name: "caterhere";
   default: true;
   color-scheme: light;
-  --color-base-100: #fffaf3;
-  --color-base-200: #f6eee1;
-  --color-base-300: #e8dcc8;
-  --color-base-content: #2b2118;
-  --color-primary: #9a3412;
+  --color-base-100: #fcf9f6;
+  --color-base-200: #f3ebe3;
+  --color-base-300: #e6d9cc;
+  --color-base-content: #33262e;
+  --color-primary: #886266;
   --color-primary-content: #ffffff;
-  --color-secondary: #3f5f45;
-  --color-secondary-content: #ffffff;
+  --color-secondary: #a7bc84;
+  --color-secondary-content: #2f252b;
+  --color-accent: #9f9d8a;
+  --color-accent-content: #2f252b;
+  --color-neutral: #33262e;
+  --color-neutral-content: #f3ebe3;
 }
+
+html { scroll-behavior: smooth; }
+h1, h2, h3 { font-family: var(--font-heading), serif; }

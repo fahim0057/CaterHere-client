@@ -12,7 +12,7 @@ export default function DashboardShell({ role, links, children }) {
   useEffect(() => {
     if (isPending) return;
     if (!userRole) router.replace("/login");
-    else if (userRole !== role) router.replace(`/dashboard/${userRole}`);
+   else if (userRole !== role) router.replace("/unauthorized");;
   }, [isPending, userRole, role, router]);
 
   if (isPending || userRole !== role) {
