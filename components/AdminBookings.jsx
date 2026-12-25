@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
 
-const empty = { search: "", managerId: "", eventDate: "", status: "", paymentStatus: "" };
+const empty = { search: "", managerId: "", eventDate: "", status: "", paymentStatus: "" ,issue: ""};
 const STATUSES = ["pending", "confirmed", "preparation", "in_progress", "completed", "rejected", "cancelled"];
 
 export default function AdminBookings() {
@@ -63,6 +63,7 @@ export default function AdminBookings() {
           <option>Pending</option>
           <option>Paid</option>
         </select>
+        <select {...field("issue")} className="select"><option value="">All bookings</option><option value="open">Reported issues</option></select>
         <button onClick={() => setFilters(empty)} className="btn">Clear</button>
       </div>
 
@@ -84,7 +85,7 @@ export default function AdminBookings() {
                   <td>{b.packageName}</td>
                   <td>{b.eventDate}</td>
                   <td>{b.totalAmount.toLocaleString()} BDT</td>
-                  <td>{b.status.replace("_", " ")}</td>
+                  <td>{b.status.replace("_", " ")} {b.issue?.status === "open" && <span className="badge badge-error">Issue</span>}</td>
                   <td>{b.status === "completed" && b.paymentStatus !== "Paid" ? "Awaiting Payment" : b.paymentStatus}</td>
                   <td className="space-x-1">
                     <Link href={`/dashboard/admin/bookings/${b._id}`} className="btn btn-sm">View</Link>

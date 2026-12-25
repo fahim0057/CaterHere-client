@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
 import { startCheckout } from "@/lib/payment";
 import ReviewForm from "@/components/ReviewForm";
+import IssueBox from "@/components/IssueBox"
 const STEPS = ["pending", "confirmed", "preparation", "in_progress", "completed"];
 
 export default function BookingDetails({ role }) {
@@ -108,6 +109,7 @@ export default function BookingDetails({ role }) {
       {role === "customer" && b.status === "completed" && b.paymentStatus === "Paid" && (
   <ReviewForm bookingId={id} />
 )}
+      <IssueBox booking={b} role={role} onChange={load} />
     </div>
   );
 }

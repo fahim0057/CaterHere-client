@@ -1,7 +1,13 @@
 import PaymentList from "@/components/PaymentList";
+import PaymentSummary from "@/components/PaymentSummary";
 
 export const instant = false;
 
 export default function Page() {
-  return <PaymentList role="manager" />;
+  return (
+    <>
+      <PaymentSummary role="manager" />
+      <PaymentList role="manager" />
+    </>
+  );
 }
