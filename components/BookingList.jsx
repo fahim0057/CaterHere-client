@@ -12,7 +12,7 @@ const ACTIONS = {
   in_progress: [["Mark completed", "completed"]],
 };
 
-export default function BookingList({ role }) {
+export default function BookingList({ role, statuses }) {
   const [bookings, setBookings] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -75,7 +75,7 @@ export default function BookingList({ role }) {
           </tr>
         </thead>
         <tbody>
-          {bookings.map((b) => (
+          {bookings.filter((b) => !statuses || statuses.includes(b.status)).map((b) => (
             <tr key={b._id}>
               {role === "manager" && (
                 <td>

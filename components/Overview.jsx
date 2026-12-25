@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { serverFetch } from "@/lib/api";
-
+import Notifications from "@/components/Notifications"
 function Chart({ title, data, x, y }) {
   return (
     <div className="rounded-box bg-base-200 p-4">
@@ -37,6 +37,7 @@ export default function Overview({ role }) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Overview</h1>
+      <Notifications />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.cards.map(([label, value]) => (
           <div key={label} className="rounded-box bg-base-200 p-4">

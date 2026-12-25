@@ -6,6 +6,7 @@ const links = [
   ["My Packages", "/dashboard/manager/packages"],
   ["Payments", "/dashboard/manager/payments"],
   ["Profile", "/dashboard/manager/profile"],
+  ["Events", "/dashboard/manager/events"],
 ];
 
 export default function Layout({ children }) {
