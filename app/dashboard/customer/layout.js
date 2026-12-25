@@ -5,6 +5,7 @@ const links = [
   ["My Bookings", "/dashboard/customer/bookings"],
   ["Payments", "/dashboard/customer/payments"],
   ["Explore Packages", "/packages"],
+  ["Profile", "/dashboard/customer/profile"],
 ];
 
 export default function Layout({ children }) {
