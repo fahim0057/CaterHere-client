@@ -50,7 +50,14 @@ export default function AdminUsers({ role }) {
         <div className="rounded-box bg-base-200 p-4">
           <p className="font-bold">{details.user.name}</p>
           <p>{details.user.email}, {details.user.phone || "no phone"}</p>
-          {role === "manager" && <p>Packages: {details.packages.map((p) => p.name).join(", ") || "none"}</p>}
+          {role === "manager" && (
+        <div className="my-2">
+            {details.user.businessImage && <img src={details.user.businessImage} alt="" className="h-24 rounded-box object-cover" />}
+            <p><b>Business:</b> {details.user.businessName || "Not provided"}</p>
+            <p>{details.user.businessDescription}</p>
+         <p>{details.user.address}</p>
+            </div>
+            )}
           <p>Bookings: {details.bookings.length}</p>
           <ul className="list-disc pl-5">
             {details.bookings.map((b) => (
