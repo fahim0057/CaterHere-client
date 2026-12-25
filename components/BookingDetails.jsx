@@ -18,7 +18,7 @@ export default function BookingDetails({ role }) {
     () =>
       Promise.all([
         serverFetch(`/bookings/${id}`),
-        serverFetch(role === "manager" ? "/payments/manager" : "/payments/mine"),
+        serverFetch(role === "customer" ? "/payments/mine" : `/${role === "admin" ? "admin" : "payments"}/${role === "admin" ? "payments" : "manager"}`),
       ])
         .then(([booking, list]) => {
           setPayments(list.filter((p) => p.bookingId === id));

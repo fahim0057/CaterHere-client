@@ -7,7 +7,7 @@ export default function PaymentList({ role }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    serverFetch(role === "manager" ? "/payments/manager" : "/payments/mine")
+    serverFetch(role === "customer" ? "/payments/mine" : `/${role === "admin" ? "admin" : "payments"}/${role === "admin" ? "payments" : "manager"}`)
       .then(setPayments)
       .catch((e) => setError(e.message));
   }, [role]);
