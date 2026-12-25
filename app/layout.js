@@ -3,6 +3,7 @@ import { Toaster } from "react-hot-toast";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
+import Chatbot from "@/components/Chatbot"
 
 const heading = Fraunces({ subsets: ["latin"], variable: "--font-heading" });
 
@@ -15,6 +16,7 @@ export default function RootLayout({ children }) {
         <Navbar />
         {children}
         <Footer />
+        <Chatbot />
         <Toaster position="top-center" />
       </body>
     </html>

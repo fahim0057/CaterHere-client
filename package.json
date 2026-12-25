@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.32",
+    "@google/genai": "^3.12.0",
     "better-auth": "^1.7.32",
     "mongodb": "^7.10.1",
     "next": "16.5.3",
@@ -21,7 +22,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "daisyui": "^5.8.3",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3"
   }
