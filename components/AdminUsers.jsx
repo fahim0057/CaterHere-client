@@ -5,6 +5,8 @@ import { serverFetch } from "@/lib/api";
 
 export default function AdminUsers({ role }) {
   const [users, setUsers] = useState(null);
+  const [customers, setCustomers] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState("");
   const [search, setSearch] = useState("");
   const [details, setDetails] = useState(null);
 
@@ -19,10 +21,21 @@ export default function AdminUsers({ role }) {
     [role, search]
   );
 
+  const loadCustomers = useCallback(
+    () =>
+      role === "manager"
+        ? serverFetch("/admin/users?role=customer").then(setCustomers).catch(() => {})
+        : Promise.resolve(),
+    [role]
+  );
+
   useEffect(() => {
     const timer = setTimeout(load, 300);
     return () => clearTimeout(timer);
   }, [load]);
+  useEffect(() => {
+    loadCustomers();
+  }, [loadCustomers]);
 
   async function change(id, body, question) {
     if (!window.confirm(question)) return;
@@ -32,7 +45,22 @@ export default function AdminUsers({ role }) {
         body: JSON.stringify(body),
       });
       toast.success(data.message);
-      await load();
+      await Promise.all([load(), loadCustomers()]);
+    } catch (e) {
+      toast.error(e.message);
+    }
+  }
+
+  async function authorize(id) {
+    if (!window.confirm("Authorize this customer as a catering manager?")) return;
+    try {
+      const data = await serverFetch(`/admin/users/${id}/role`, {
+        method: "PATCH",
+        body: JSON.stringify({ role: "manager" }),
+      });
+      toast.success(data.message);
+      setSelectedCustomer("");
+      await Promise.all([load(), loadCustomers()]);
     } catch (e) {
       toast.error(e.message);
     }
@@ -44,6 +72,31 @@ export default function AdminUsers({ role }) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold capitalize">{role}s</h1>
+
+      {role === "manager" && (
+        <div className="rounded-box bg-base-200 p-4">
+          <h2 className="mb-2 font-bold">Add / authorize a catering manager</h2>
+          <div className="flex flex-wrap gap-2">
+            <select value={selectedCustomer} onChange={(e) => setSelectedCustomer(e.target.value)} className="select w-full sm:w-auto">
+              <option value="">Select a registered customer</option>
+              {customers.map((c) => (
+                <option key={c._id} value={c._id}>{c.name} ({c.email})</option>
+              ))}
+            </select>
+            <button
+              disabled={!selectedCustomer}
+              onClick={() => authorize(selectedCustomer)}
+              className="btn btn-primary"
+            >
+              Authorize as manager
+            </button>
+          </div>
+          <p className="mt-1 text-sm opacity-70">
+            Only admins can grant this role; users cannot assign it themselves.
+          </p>
+        </div>
+      )}
+
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" className="input" />
 
       {details && (
@@ -51,13 +104,16 @@ export default function AdminUsers({ role }) {
           <p className="font-bold">{details.user.name}</p>
           <p>{details.user.email}, {details.user.phone || "no phone"}</p>
           {role === "manager" && (
-        <div className="my-2">
-            {details.user.businessImage && <img src={details.user.businessImage} alt="" className="h-24 rounded-box object-cover" />}
-            <p><b>Business:</b> {details.user.businessName || "Not provided"}</p>
-            <p>{details.user.businessDescription}</p>
-         <p>{details.user.address}</p>
+            <div className="my-2 space-y-1">
+              {details.user.businessImage && (
+                <img src={details.user.businessImage} alt="" className="h-24 rounded-box object-cover" />
+              )}
+              <p><b>Business:</b> {details.user.businessName || "Not provided"}</p>
+              {details.user.businessDescription && <p>{details.user.businessDescription}</p>}
+              {details.user.address && <p>{details.user.address}</p>}
+              <p><b>Packages:</b> {details.packages.map((p) => p.name).join(", ") || "none"}</p>
             </div>
-            )}
+          )}
           <p>Bookings: {details.bookings.length}</p>
           <ul className="list-disc pl-5">
             {details.bookings.map((b) => (

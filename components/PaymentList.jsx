@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { serverFetch } from "@/lib/api";
 
 const PATHS = { customer: "/payments/mine", manager: "/payments/manager", admin: "/admin/payments" };
@@ -13,6 +14,18 @@ export default function PaymentList({ role }) {
   useEffect(() => {
     serverFetch(PATHS[role]).then(setPayments).catch((e) => setError(e.message));
   }, [role]);
+
+  async function refund(id) {
+    if (!window.confirm("Refund this payment?")) return;
+    try {
+      const data = await serverFetch(`/admin/payments/${id}/refund`, { method: "POST" });
+      toast.success(data.message);
+      setPayments(await serverFetch(PATHS[role]));
+      if (selected?._id === id) setSelected({ ...selected, status: "Refunded" });
+    } catch (e) {
+      toast.error(e.message);
+    }
+  }
 
   if (error) return <p className="text-error">{error}</p>;
   if (!payments) return <span className="loading loading-spinner loading-lg" />;
@@ -64,7 +77,12 @@ export default function PaymentList({ role }) {
                   <td>{p.paymentMethod}</td>
                   <td>{p.status}</td>
                   <td>{new Date(p.createdAt).toLocaleDateString()}</td>
-                  <td><button onClick={() => setSelected(p)} className="btn btn-sm">Details</button></td>
+                  <td>
+                    <button onClick={() => setSelected(p)} className="btn btn-sm">Details</button>
+                    {role === "admin" && p.status === "Paid" && (
+                      <button onClick={() => refund(p._id)} className="btn btn-sm btn-error ml-1">Refund</button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

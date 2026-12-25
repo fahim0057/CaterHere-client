@@ -1,6 +1,4 @@
 import { GoogleGenAI } from "@google/genai";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 
 const RULES = `You are CaterHere Assistant. Help visitors choose catering packages.
 Recommend only packages in PACKAGE DATA, with exact names and prices in BDT.
@@ -12,13 +10,26 @@ Only pending requests can be cancelled. Reply in the visitor's language, in plai
 
 const fail = (error, status) => Response.json({ error }, { status });
 
+async function loadAllPackages() {
+  const all = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/packages?limit=24&page=${page}`,
+      { cache: "no-store", signal: AbortSignal.timeout(10000) }
+    );
+    if (!res.ok) throw new Error("Could not load packages");
+    const json = await res.json();
+    all.push(...(json.packages || []));
+    totalPages = Math.min(json.totalPages || 1, 10); // safety cap
+    page++;
+  } while (page <= totalPages);
+  return all;
+}
+
 export async function POST(request) {
   try {
-    if (process.env.CHATBOT_REQUIRE_AUTH === "true") {
-      const session = await auth.api.getSession({ headers: await headers() });
-      if (!session) return fail("Please log in to use the assistant.", 401);
-    }
-
     const body = await request.json();
     const messages = (Array.isArray(body?.messages) ? body.messages : [])
       .filter((m) => ["user", "assistant"].includes(m?.role) && typeof m.content === "string")
@@ -26,12 +37,7 @@ export async function POST(request) {
     if (messages.at(-1)?.role !== "user") return fail("Please type a message.", 400);
 
     // Real packages from our server, so the assistant has correct prices
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/packages?limit=24`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) throw new Error("Could not load packages");
-    const { packages } = await res.json();
+    const packages = await loadAllPackages();
     const data = packages.map((p) => ({
       name: p.name,
       category: p.categoryName,

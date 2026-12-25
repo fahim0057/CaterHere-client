@@ -20,7 +20,7 @@ CaterHere lets people compare catering packages in one place instead of contacti
 - Package catalogue with search by name, category and price filters, price sorting and pagination
 - Package details with the complete menu and caterer information
 - Responsive layout, toast notifications and Motion animations
-- AI assistant (Gemini) that recommends packages from live platform data (login required)
+- AI assistant (Gemini) that recommends packages from live platform data
 
 ### Authentication and roles
 - Email/password sign-up and login, plus Google sign-in (Better Auth)
@@ -87,7 +87,6 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.8-flash
-CHATBOT_REQUIRE_AUTH=true
 ```
 
 Then run `npm install` and `npm run dev`.
