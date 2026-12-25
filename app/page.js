@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PackageCard from "@/components/PackageCard";
 import { serverFetch } from "@/lib/api";
+import Testimonials from "@/components/Testimonials"
 
 // Replace with your own ImgBB direct links
 const IMG = {
@@ -135,7 +136,7 @@ export default function Home() {
           {BENEFITS.map((b) => <span key={b} className="badge badge-secondary badge-lg">{b}</span>)}
         </div>
       </section>
-
+            <Testimonials />
       <section className="bg-primary px-4 py-16 text-center text-primary-content">
         <h2 className="mb-5 text-3xl font-bold">Run a catering business?</h2>
         <Link href="/contact" className="btn btn-secondary rounded-full">Join as a partner</Link>
