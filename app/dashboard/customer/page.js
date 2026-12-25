@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
+import Overview from "@/components/Overview";
 
 export const instant = false;
 
 export default function Page() {
-  redirect("/dashboard/customer/bookings");
+  return <Overview role="customer" />;
 }

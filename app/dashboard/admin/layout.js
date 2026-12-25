@@ -1,6 +1,7 @@
 import DashboardShell from "@/components/DashboardShell";
 
 const links = [
+  ["Overview", "/dashboard/admin"],
   ["Customers", "/dashboard/admin/customers"],
   ["Managers", "/dashboard/admin/managers"],
   ["Packages", "/dashboard/admin/packages"],

@@ -1,6 +1,11 @@
 import DashboardShell from "@/components/DashboardShell";
 
-const links = [["My Bookings", "/dashboard/customer/bookings"], ["Explore Packages", "/packages"],["Payments", "/dashboard/customer/payments"]];
+const links = [
+  ["Overview", "/dashboard/customer"],
+  ["My Bookings", "/dashboard/customer/bookings"],
+  ["Payments", "/dashboard/customer/payments"],
+  ["Explore Packages", "/packages"],
+];
 
 export default function Layout({ children }) {
   return <DashboardShell role="customer" links={links}>{children}</DashboardShell>;
