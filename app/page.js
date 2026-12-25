@@ -5,6 +5,7 @@ import PackageCard from "@/components/PackageCard";
 import { serverFetch } from "@/lib/api";
 import Testimonials from "@/components/Testimonials"
 import { motion } from "motion/react";
+import ScrollReveal from "@/components/ScrollReveal";
 
 // Replace with your own ImgBB direct links
 const IMG = {
@@ -42,7 +43,7 @@ export default function Home() {
   ];
 
   return (
-    <main>
+    <ScrollReveal>
       <section className="bg-neutral bg-cover bg-center text-white"
         style={{ backgroundImage: `linear-gradient(90deg, #33262ef2, #33262e99), url(${IMG.hero})` }}>
         <div className="mx-auto grid min-h-[34rem] max-w-6xl items-center gap-10 p-6 lg:grid-cols-[3fr_2fr]">
@@ -143,6 +144,6 @@ export default function Home() {
         <h2 className="mb-5 text-3xl font-bold">Run a catering business?</h2>
         <Link href="/contact" className="btn btn-secondary rounded-full">Join as a partner</Link>
       </section>
-    </main>
+    </ScrollReveal>
   );
 }
